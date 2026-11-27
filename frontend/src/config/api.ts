@@ -5,10 +5,10 @@
 
 export const API_CONFIG = {
 	// Base URL cho REST API
-	BASE_URL: import.meta.env.VITE_API_BASE_URL || "http://localhost:8080",
+	BASE_URL: import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8080",
 
 	// WebSocket URL
-	WS_URL: import.meta.env.VITE_WS_URL || "http://localhost:8080/ws",
+	WS_URL: import.meta.env.VITE_WS_URL ?? "http://localhost:8080/ws",
 
 	// Request timeout (milliseconds)
 	TIMEOUT: 30000, // 30 seconds

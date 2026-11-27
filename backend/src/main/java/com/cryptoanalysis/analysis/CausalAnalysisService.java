@@ -60,6 +60,11 @@ public class CausalAnalysisService {
 
     NewsArticle article = articleOpt.get();
 
+    if (aiEngineBaseUrl == null || aiEngineBaseUrl.isBlank() || "none".equalsIgnoreCase(aiEngineBaseUrl.trim())) {
+      // No Python AI engine deployed: ask Gemini directly
+      return parseLLMResponse(newsId, article, callGeminiAPI(buildAnalysisPrompt(article)));
+    }
+
     try {
       // Call Python AI Engine API
       return callAIEngineAPI(article);

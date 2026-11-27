@@ -23,7 +23,8 @@ public class ExchangeInfoService {
     private final WebClient.Builder webClientBuilder;
     private final ObjectMapper objectMapper;
     
-    private static final String BINANCE_API_BASE = "https://api.binance.com";
+    @org.springframework.beans.factory.annotation.Value("${binance.api.base-url:https://api.binance.com}")
+    private String BINANCE_API_BASE;
     
     /**
      * Get exchange trading rules and symbol information

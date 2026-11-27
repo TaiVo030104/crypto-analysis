@@ -74,6 +74,18 @@ class ArticleChangeStreamConsumer:
             except Exception as e:
                 print(f"Error while store sticker {sticker}: {e}")
 
+    def process_pending(self):
+        """Analyze every article not analyzed yet. Returns the number processed."""
+        query = {"$or": [{"isAnalyzed": {"$exists": False}}, {"isAnalyzed": False}]}
+        processed_count = 0
+        for article_doc in self.article_collection.find(query):
+            print(f"\n{'='*60}")
+            print(f"Found unanalyzed article: {article_doc.get('_id')}")
+            print(f"Title: {(article_doc.get('title') or 'N/A')[:80]}...")
+            self._process_event_message(article_doc)
+            processed_count += 1
+        return processed_count
+
     def consume_message(self):
         """
         Poll MongoDB for unanalyzed articles and process them.
@@ -86,23 +98,7 @@ class ArticleChangeStreamConsumer:
 
         while True:
             try:
-                # Query for articles that haven't been analyzed yet
-                query = {
-                    "$or": [{"isAnalyzed": {"$exists": False}}, {"isAnalyzed": False}]
-                }
-
-                # Find unanalyzed articles
-                unanalyzed_articles = self.article_collection.find(query)
-
-                processed_count = 0
-                for article_doc in unanalyzed_articles:
-                    print(f"\n{'='*60}")
-                    print(f"Found unanalyzed article: {article_doc.get('_id')}")
-                    print(f"Title: {article_doc.get('title', 'N/A')[:80]}...")
-
-                    # Process the article
-                    self._process_event_message(article_doc)
-                    processed_count += 1
+                processed_count = self.process_pending()
 
                 if processed_count > 0:
                     print(f"\n✅ Processed {processed_count} article(s) in this batch")

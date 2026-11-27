@@ -1,7 +1,6 @@
 package com.cryptoanalysis.analysis;
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -22,7 +21,6 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/api/analysis")
 @RequiredArgsConstructor
 @Tag(name = "Causal Analysis", description = "AI-powered news impact analysis")
-@CrossOrigin(origins = "http://localhost:5173")
 public class CausalAnalysisController {
 
   private final CausalAnalysisService causalAnalysisService;

@@ -6,6 +6,7 @@ import java.util.Map;
 import javax.sql.DataSource;
 
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.jdbc.DataSourceProperties;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.orm.jpa.EntityManagerFactoryBuilder;
@@ -34,12 +35,14 @@ public class TimescaleDataSourceConfig {
   }
 
   @Bean(name = "timescaleDataSource")
-  public DataSource timescaleDataSource(@Qualifier("timescaleDataSourceProperties") DataSourceProperties properties) {
+  public DataSource timescaleDataSource(@Qualifier("timescaleDataSourceProperties") DataSourceProperties properties,
+      @Value("${DB_POOL_SIZE:10}") int maxPoolSize) {
     // Manually build HikariDataSource because ConfigurationProperties doesn't work
     // with nested timescale config
     HikariDataSource dataSource = properties.initializeDataSourceBuilder()
         .type(HikariDataSource.class)
         .build();
+    dataSource.setMaximumPoolSize(maxPoolSize);
     return dataSource;
   }
 

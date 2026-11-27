@@ -1,0 +1,48 @@
+name: AI pipeline (crawl + sentiment)
+
+# Replaces the always-on crawler and sentiment worker on the free deployment.
+# Required repository secrets: MONGODB_URI, POSTGRESQL_DB_URI, GEMINI_API_KEY
+on:
+  schedule:
+    - cron: "*/30 * * * *" # every 30 min (UTC). Private repo? use "0 */2 * * *" to stay under 2,000 free minutes/month
+  workflow_dispatch:
+
+concurrency:
+  group: ai-pipeline
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: ai_engine
+    env:
+      MONGODB_URI: ${{ secrets.MONGODB_URI }}
+      MONGODB_DB_NAME: crypto_news
+      POSTGRESQL_DB_URI: ${{ secrets.POSTGRESQL_DB_URI }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: ai_engine/requirements.txt
+
+      - name: Cache Hugging Face models
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-models-finbert-bert-ner-v1
+
+      - name: Install dependencies (CPU-only torch)
+        run: |
+          pip install --index-url https://download.pytorch.org/whl/cpu torch
+          pip install -r requirements.txt
+
+      - name: Crawl and analyze
+        run: python -m jobs.run_batch

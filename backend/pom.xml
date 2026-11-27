@@ -46,6 +46,12 @@
             <optional>true</optional>
         </dependency>
         
+        <!-- Caffeine: in-memory cache alternative to Redis (CACHE_TYPE=caffeine) -->
+        <dependency>
+            <groupId>com.github.ben-manes.caffeine</groupId>
+            <artifactId>caffeine</artifactId>
+        </dependency>
+
         <!-- Lombok -->
         <dependency>
             <groupId>org.projectlombok</groupId>

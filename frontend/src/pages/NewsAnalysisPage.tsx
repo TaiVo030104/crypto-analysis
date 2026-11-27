@@ -40,7 +40,7 @@ export const NewsAnalysisPage = () => {
 		try {
 			// Call the real News API
 			const response = await fetch(
-				`${import.meta.env.VITE_API_BASE_URL || "http://localhost:8080"}/api/news?` +
+				`${import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8080"}/api/news?` +
 					`page=1&limit=50&` +
 					`startDate=${dateRange.start}T00:00:00&` +
 					`endDate=${dateRange.end}T23:59:59&` +

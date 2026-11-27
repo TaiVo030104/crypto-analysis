@@ -2,6 +2,7 @@ package com.cryptoanalysis.config;
 
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Lazy;
@@ -33,6 +34,9 @@ public class SecurityConfig {
 
   private final JwtAuthenticationFilter jwtAuthFilter;
   private final AuthService authService;
+
+  @Value("${app.cors.allowed-origins:http://localhost:5173,http://localhost:3000}")
+  private List<String> allowedOrigins;
 
   public SecurityConfig(JwtAuthenticationFilter jwtAuthFilter, @Lazy AuthService authService) {
     this.jwtAuthFilter = jwtAuthFilter;
@@ -96,7 +100,7 @@ public class SecurityConfig {
   @Bean
   public CorsConfigurationSource corsConfigurationSource() {
     CorsConfiguration configuration = new CorsConfiguration();
-    configuration.setAllowedOrigins(List.of("http://localhost:5173", "http://localhost:3000"));
+    configuration.setAllowedOriginPatterns(allowedOrigins);
     configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
     configuration.setAllowedHeaders(List.of("*"));
     configuration.setAllowCredentials(true);
